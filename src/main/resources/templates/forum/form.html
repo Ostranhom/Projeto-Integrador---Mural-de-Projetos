@@ -5,35 +5,62 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container container-medio">
+<main id="conteudo-principal" tabindex="-1" class="container container-medio">
     <p>
-        <a th:if="${postagemId == null}" th:href="@{/forum}">&larr; Voltar ao fórum</a>
-        <a th:unless="${postagemId == null}" th:href="@{/forum/{id}(id=${postagemId})}">&larr; Voltar à postagem</a>
+        <a th:if="${postagemId == null}" th:href="@{/forum}" class="link-voltar">&larr; Voltar ao fórum</a>
+        <a th:unless="${postagemId == null}" th:href="@{/forum/{id}(id=${postagemId})}" class="link-voltar">&larr; Voltar à postagem</a>
     </p>
 
     <div class="card">
         <h1 th:text="${postagemId == null} ? 'Nova postagem' : 'Editar postagem'">Nova postagem</h1>
+        <p class="texto-secundario">Campos marcados com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
 
         <form th:action="${postagemId == null} ? @{/forum/nova} : @{/forum/{id}/editar(id=${postagemId})}"
               th:object="${form}" method="post" class="form" novalidate>
 
-            <label for="categoria">Categoria</label>
-            <select id="categoria" th:field="*{categoria}" th:errorclass="invalido">
-                <option value="">Selecione...</option>
-                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.descricao}">Categoria</option>
-            </select>
-            <p class="erro-campo" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></p>
+            <div th:if="${#fields.hasAnyErrors()}" class="alerta alerta-erro" role="alert" tabindex="-1">
+                Não foi possível salvar a postagem. Revise os campos destacados abaixo.
+            </div>
 
-            <label for="titulo">Título</label>
-            <input type="text" id="titulo" th:field="*{titulo}" th:errorclass="invalido" maxlength="150">
-            <p class="erro-campo" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            <div class="campo-grupo">
+                <label for="categoria">Categoria <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <select id="categoria" th:field="*{categoria}" th:errorclass="invalido" required aria-required="true"
+                        th:attr="aria-invalid=${#fields.hasErrors('categoria')} ? 'true' : null,
+                                 aria-describedby=${#fields.hasErrors('categoria')} ? 'categoria-erro' : null">
+                    <option value="">Selecione uma categoria...</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.descricao}">Categoria</option>
+                </select>
+                <p id="categoria-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></p>
+            </div>
 
-            <label for="conteudo">Conteúdo</label>
-            <textarea id="conteudo" th:field="*{conteudo}" th:errorclass="invalido" rows="10"
-                      maxlength="5000"></textarea>
-            <p class="erro-campo" th:if="${#fields.hasErrors('conteudo')}" th:errors="*{conteudo}"></p>
+            <div class="campo-grupo">
+                <label for="titulo">Título <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="text" id="titulo" th:field="*{titulo}" th:errorclass="invalido"
+                       maxlength="150" required aria-required="true"
+                       placeholder="Resumo claro do assunto ou vaga"
+                       th:attr="aria-invalid=${#fields.hasErrors('titulo')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('titulo')} ? 'titulo-erro titulo-ajuda' : 'titulo-ajuda'">
+                <p id="titulo-ajuda" class="ajuda-campo">Até 150 caracteres.</p>
+                <p id="titulo-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            </div>
 
-            <button type="submit" class="btn" th:text="${postagemId == null} ? 'Publicar' : 'Salvar alterações'">
+            <div class="campo-grupo">
+                <label for="conteudo">Conteúdo <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <textarea id="conteudo" th:field="*{conteudo}" th:errorclass="invalido" rows="10"
+                          maxlength="5000" required aria-required="true" data-contador="5000"
+                          placeholder="Descreva os detalhes, requisitos ou sua dúvida..."
+                          th:attr="aria-invalid=${#fields.hasErrors('conteudo')} ? 'true' : null,
+                                   aria-describedby=${#fields.hasErrors('conteudo')} ? 'conteudo-erro conteudo-ajuda' : 'conteudo-ajuda'"></textarea>
+                <p id="conteudo-ajuda" class="ajuda-campo">Você pode escrever até 5000 caracteres.</p>
+                <p id="conteudo-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('conteudo')}" th:errors="*{conteudo}"></p>
+            </div>
+
+            <button type="submit" class="btn"
+                    th:attr="data-loading=${postagemId == null} ? 'Publicando...' : 'Salvando alterações...'"
+                    th:text="${postagemId == null} ? 'Publicar' : 'Salvar alterações'">
                 Publicar
             </button>
         </form>

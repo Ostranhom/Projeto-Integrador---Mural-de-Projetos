@@ -4,29 +4,66 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container">
+<main id="conteudo-principal" tabindex="-1" class="container">
     <div class="topo-pagina">
-        <h1>Fórum</h1>
+        <div>
+            <h1>Fórum</h1>
+            <p class="texto-secundario">Tire dúvidas, compartilhe ideias e acompanhe vagas divulgadas pelos professores.</p>
+        </div>
         <a th:href="@{/forum/nova}" class="btn">+ Nova postagem</a>
     </div>
 
-    <div th:if="${param.excluida}" class="alerta alerta-info">Postagem excluída.</div>
+    <div th:if="${param.excluida}" class="alerta alerta-info" role="status">
+        Postagem excluída com sucesso.
+    </div>
+
+    <!-- Busca no fórum -->
+    <form th:action="@{/forum}" method="get" class="card barra-busca" role="search" aria-label="Buscar no fórum">
+        <input type="hidden" name="categoria" th:if="${categoriaSelecionada != null}" th:value="${categoriaSelecionada}">
+        <div class="busca-linha-simples">
+            <div class="campo-grupo">
+                <label for="busca-forum">Buscar postagens</label>
+                <input type="search" id="busca-forum" name="busca" th:value="${busca}"
+                       placeholder="Busque por título, conteúdo ou autor...">
+            </div>
+            <button type="submit" class="btn btn-small" data-loading="Buscando...">Buscar</button>
+            <a th:if="${!busca.isEmpty() or categoriaSelecionada != null}"
+               th:href="@{/forum}" class="btn btn-small btn-secundario">Limpar</a>
+        </div>
+    </form>
 
     <!-- Filtro por categoria -->
-    <nav class="filtros">
-        <a th:href="@{/forum}" th:classappend="${categoriaSelecionada == null} ? 'ativo'">Todas</a>
+    <nav class="filtros" aria-label="Filtrar por categoria">
+        <a th:href="@{/forum(busca=${busca.isEmpty() ? null : busca})}"
+           th:classappend="${categoriaSelecionada == null} ? 'ativo'"
+           th:attr="aria-current=${categoriaSelecionada == null} ? 'page' : null">Todas</a>
         <a th:each="c : ${categorias}"
-           th:href="@{/forum(categoria=${c})}"
+           th:href="@{/forum(categoria=${c}, busca=${busca.isEmpty() ? null : busca})}"
            th:text="${c.descricao}"
-           th:classappend="${c == categoriaSelecionada} ? 'ativo'">Categoria</a>
+           th:classappend="${c == categoriaSelecionada} ? 'ativo'"
+           th:attr="aria-current=${c == categoriaSelecionada} ? 'page' : null">Categoria</a>
     </nav>
 
+    <p class="texto-secundario resumo-lista" aria-live="polite">
+        Exibindo <strong th:text="${postagens.size()}">0</strong>
+        <span th:text="${postagens.size() == 1} ? 'postagem' : 'postagens'">postagens</span>.
+    </p>
+
     <!-- Lista de postagens -->
-    <div th:if="${postagens.isEmpty()}" class="card vazio">Nenhuma postagem por aqui ainda.</div>
+    <div th:if="${postagens.isEmpty()}" class="card vazio">
+        <p th:if="${!busca.isEmpty() or categoriaSelecionada != null}">
+            Nenhuma postagem encontrada para os filtros selecionados.
+        </p>
+        <p th:unless="${!busca.isEmpty() or categoriaSelecionada != null}">
+            Nenhuma postagem por aqui ainda. Que tal criar a primeira?
+        </p>
+        <a th:if="${!busca.isEmpty() or categoriaSelecionada != null}"
+           th:href="@{/forum}" class="btn btn-small btn-secundario">Ver todas as postagens</a>
+    </div>
 
     <a th:each="p : ${postagens}" th:href="@{/forum/{id}(id=${p.id})}" class="card postagem-item">
         <span class="badge" th:classappend="${'badge-' + p.categoria}" th:text="${p.categoria.descricao}">Dúvida</span>
-        <h3 th:text="${p.titulo}">Título da postagem</h3>
+        <h2 th:text="${p.titulo}">Título da postagem</h2>
         <p class="texto-secundario">
             por <strong th:text="${p.autor.nome}">Fulano</strong>
             (<span th:text="${p.autor.perfil.descricao}">Aluno</span>)

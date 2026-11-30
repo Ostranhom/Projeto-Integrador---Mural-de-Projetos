@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Regras de negócio do fórum (o "cozinheiro").
@@ -37,12 +38,31 @@ public class PostagemService {
     // Consultas
     // ------------------------------------------------------------------
 
-    /** Lista as postagens. Se a categoria for null, lista todas. */
+    /** Lista as postagens, podendo filtrar por categoria e/ou termo de busca. */
     public List<Postagem> listar(Categoria categoria) {
-        if (categoria == null) {
-            return postagemRepository.findAllByOrderByCriadoEmDesc();
+        return listar(categoria, null);
+    }
+
+    public List<Postagem> listar(Categoria categoria, String busca) {
+        List<Postagem> base = categoria == null
+                ? postagemRepository.findAllByOrderByCriadoEmDesc()
+                : postagemRepository.findByCategoriaOrderByCriadoEmDesc(categoria);
+
+        String termo = busca == null ? "" : busca.trim().toLowerCase(Locale.ROOT);
+        if (termo.isEmpty()) {
+            return base;
         }
-        return postagemRepository.findByCategoriaOrderByCriadoEmDesc(categoria);
+
+        List<Postagem> filtradas = new ArrayList<>();
+        for (Postagem p : base) {
+            boolean bateTitulo = p.getTitulo().toLowerCase(Locale.ROOT).contains(termo);
+            boolean bateConteudo = p.getConteudo().toLowerCase(Locale.ROOT).contains(termo);
+            boolean bateAutor = p.getAutor().getNome().toLowerCase(Locale.ROOT).contains(termo);
+            if (bateTitulo || bateConteudo || bateAutor) {
+                filtradas.add(p);
+            }
+        }
+        return filtradas;
     }
 
     /** Busca uma postagem pelo id. Se não existir, o site mostra a página de erro 404. */

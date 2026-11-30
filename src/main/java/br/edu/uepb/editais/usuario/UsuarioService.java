@@ -30,15 +30,17 @@ public class UsuarioService {
         String email = normalizarEmail(form.getEmail());
 
         if (!form.getSenha().equals(form.getConfirmacaoSenha())) {
-            throw new CadastroException("confirmacaoSenha", "As senhas não conferem.");
+            throw new CadastroException("confirmacaoSenha",
+                    "As senhas digitadas não são iguais. Verifique e digite novamente.");
         }
 
         Perfil perfil = dominios.perfilPara(email)
                 .orElseThrow(() -> new CadastroException("email",
-                        "Use seu e-mail institucional da UEPB."));
+                        "Use um e-mail institucional da UEPB (@aluno.uepb.edu.br para alunos ou @servidor.uepb.edu.br para professores)."));
 
         if (repository.existsByEmail(email)) {
-            throw new CadastroException("email", "Já existe uma conta com este e-mail.");
+            throw new CadastroException("email",
+                    "Já existe uma conta cadastrada com este e-mail. Tente fazer login na tela de entrada.");
         }
 
         Usuario usuario = new Usuario(

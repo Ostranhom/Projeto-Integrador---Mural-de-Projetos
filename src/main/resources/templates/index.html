@@ -5,18 +5,51 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container">
-    <section class="hero">
-        <h1>FIP — Fórum Integrado de Projetos</h1>
+<main id="conteudo-principal" tabindex="-1" class="container">
+    <section class="hero" aria-labelledby="titulo-principal">
+        <h1 id="titulo-principal">FIP — Fórum Integrado de Projetos</h1>
         <p>Editais da UEPB reunidos em um só lugar, conexão direta entre alunos e professores,
             e espaço para divulgação de vagas de estágio e bolsas de pesquisa.</p>
-        <a sec:authorize="isAnonymous()" th:href="@{/cadastro}" class="btn">Criar conta</a>
+        <div class="hero-acoes">
+            <a th:href="@{/editais}" class="btn">Explorar todos os editais</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/cadastro}" class="btn btn-secundario">Criar conta institucional</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/forum}" class="btn btn-secundario">Acessar fórum</a>
+        </div>
     </section>
 
-    <section>
-        <h2>Editais recentes</h2>
-        <!-- TODO(grupo): substituir pelo módulo de editais -->
-        <div class="card vazio">Em breve: listagem de editais.</div>
+    <section aria-labelledby="titulo-editais-recentes">
+        <div class="topo-pagina">
+            <h2 id="titulo-editais-recentes">Editais recentes</h2>
+            <a th:href="@{/editais}" class="link-acao">Ver todos os editais &rarr;</a>
+        </div>
+
+        <div th:if="${editaisRecentes.isEmpty()}" class="card vazio">
+            Nenhum edital cadastrado ainda.
+        </div>
+
+        <div class="grid grid-editais" th:unless="${editaisRecentes.isEmpty()}">
+            <article th:each="e : ${editaisRecentes}" class="card edital-card">
+                <div class="edital-badges">
+                    <span class="badge badge-modalidade" th:text="${e.modalidade.descricao}">PIBIC</span>
+                    <span class="badge" th:classappend="${'badge-status-' + e.status}"
+                          th:text="${e.status.descricao}">Aberto</span>
+                </div>
+                <h3>
+                    <a th:href="@{/editais/{id}(id=${e.id})}" class="card-titulo-link" th:text="${e.titulo}">
+                        Título do edital
+                    </a>
+                </h3>
+                <p class="texto-secundario">
+                    <span th:text="${e.campus.descricao}">Campina Grande</span> ·
+                    <span th:text="${e.voluntario} ? 'Voluntário' : ('Bolsa R$ ' + ${#numbers.formatDecimal(e.valorBolsa, 1, 'POINT', 2, 'COMMA')})">
+                        Bolsa R$ 700,00
+                    </span>
+                </p>
+                <p class="texto-secundario">
+                    Inscrições até <strong th:text="${#temporals.format(e.dataEncerramento, 'dd/MM/yyyy')}">20/12/2026</strong>
+                </p>
+            </article>
+        </div>
     </section>
 </main>
 

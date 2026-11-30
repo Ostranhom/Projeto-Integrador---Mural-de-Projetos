@@ -5,38 +5,70 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container">
+<main id="conteudo-principal" tabindex="-1" class="container">
     <h1>Olá, <span th:text="${usuario.nome}">Fulano</span>!</h1>
     <p class="texto-secundario">
-        Perfil: <span class="tag" th:text="${usuario.perfil.descricao}">Aluno</span>
+        Perfil de acesso: <span class="tag" th:text="${usuario.perfil.descricao}">Aluno</span>
     </p>
 
-    <div class="grid">
-        <div class="card">
-            <h3>Editais</h3>
-            <p>Acompanhe editais de iniciação científica, extensão e monitoria.</p>
-            <span class="texto-secundario">Em breve</span>
+    <section aria-labelledby="titulo-atalhos">
+        <h2 id="titulo-atalhos" class="sr-only">Atalhos principais</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Editais</h3>
+                <p>Acompanhe editais de iniciação científica, extensão, monitoria e estágios da UEPB.</p>
+                <a th:href="@{/editais}" class="btn btn-small">Ver editais</a>
+            </div>
+
+            <div class="card">
+                <h3>Fórum</h3>
+                <p>Tire dúvidas e converse com alunos e professores sobre projetos e editais.</p>
+                <a th:href="@{/forum}" class="btn btn-small">Abrir fórum</a>
+            </div>
+
+            <!-- Só professores e admins veem estes cards -->
+            <div class="card destaque" sec:authorize="hasAnyRole('PROFESSOR', 'ADMIN')">
+                <h3>Divulgar vaga</h3>
+                <p>Publique vagas de estágio, bolsas e projetos de pesquisa no fórum para os alunos.</p>
+                <a th:href="@{/forum/nova(categoria='VAGA_ESTAGIO')}" class="btn btn-small">Publicar vaga</a>
+            </div>
+
+            <div class="card destaque" sec:authorize="hasAnyRole('PROFESSOR', 'ADMIN')">
+                <h3>Cadastrar edital</h3>
+                <p>Adicione novos editais de PIBIC, PIBEX, monitoria ou estágio no mural do FIP.</p>
+                <a th:href="@{/editais/novo}" class="btn btn-small">Novo edital</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="secao-favoritos" aria-labelledby="titulo-favoritos">
+        <h2 id="titulo-favoritos">Meus editais salvos</h2>
+
+        <div th:if="${editaisFavoritos.isEmpty()}" class="card vazio">
+            <p>Você ainda não salvou nenhum edital nos favoritos.</p>
+            <a th:href="@{/editais}" class="btn btn-small btn-secundario">Explorar editais</a>
         </div>
 
-        <div class="card">
-            <h3>Fórum</h3>
-            <p>Tire dúvidas e converse com alunos e professores.</p>
-            <a th:href="@{/forum}" class="btn btn-small">Abrir fórum</a>
+        <div class="lista-editais" th:unless="${editaisFavoritos.isEmpty()}">
+            <article th:each="e : ${editaisFavoritos}" class="card edital-card">
+                <div class="edital-badges">
+                    <span class="badge badge-modalidade" th:text="${e.modalidade.descricao}">PIBIC</span>
+                    <span class="badge" th:classappend="${'badge-status-' + e.status}"
+                          th:text="${e.status.descricao}">Aberto</span>
+                    <span class="numero-edital" th:text="'Edital ' + ${e.numeroEdital}">Edital 001/2026</span>
+                </div>
+                <h3>
+                    <a th:href="@{/editais/{id}(id=${e.id})}" class="card-titulo-link" th:text="${e.titulo}">
+                        Título do edital
+                    </a>
+                </h3>
+                <p class="texto-secundario">
+                    Inscrições até <strong th:text="${#temporals.format(e.dataEncerramento, 'dd/MM/yyyy')}">20/12/2026</strong>
+                    · <span th:text="${e.campus.descricao}">Campina Grande</span>
+                </p>
+            </article>
         </div>
-
-        <!-- Só professores e admins veem este card -->
-        <div class="card destaque" sec:authorize="hasAnyRole('PROFESSOR', 'ADMIN')">
-            <h3>Divulgar vaga</h3>
-            <p>Publique vagas de estágio, bolsas e projetos para os alunos.</p>
-            <a th:href="@{/forum/nova(categoria='VAGA_ESTAGIO')}" class="btn btn-small">Publicar vaga</a>
-        </div>
-
-        <div class="card destaque" sec:authorize="hasRole('ADMIN')">
-            <h3>Administração</h3>
-            <p>Gerenciar usuários e moderar postagens.</p>
-            <span class="texto-secundario">Em breve</span>
-        </div>
-    </div>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

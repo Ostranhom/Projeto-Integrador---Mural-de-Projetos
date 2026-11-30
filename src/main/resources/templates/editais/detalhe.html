@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${edital.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="conteudo-principal" tabindex="-1" class="container">
+    <p><a th:href="@{/editais}" class="link-voltar">&larr; Voltar para a lista de editais</a></p>
+
+    <div th:if="${param.criado}" class="alerta alerta-sucesso" role="status">
+        Edital publicado com sucesso e já disponível para consulta.
+    </div>
+    <div th:if="${param.atualizado}" class="alerta alerta-sucesso" role="status">
+        Alterações do edital salvas com sucesso.
+    </div>
+    <div th:if="${param.favoritado}" class="alerta alerta-sucesso" role="status">
+        Edital salvo na sua lista de favoritos do painel.
+    </div>
+    <div th:if="${param.desfavoritado}" class="alerta alerta-info" role="status">
+        Edital removido dos seus favoritos.
+    </div>
+
+    <article class="card">
+        <div class="edital-badges">
+            <span class="badge badge-modalidade" th:text="${edital.modalidade.descricao}">PIBIC</span>
+            <span class="badge" th:classappend="${'badge-status-' + edital.status}"
+                  th:text="${edital.status.descricao}">Aberto</span>
+            <span class="numero-edital" th:text="'Edital ' + ${edital.numeroEdital}">Edital 001/2026</span>
+        </div>
+
+        <h1 th:text="${edital.titulo}">Título do edital</h1>
+        <p class="texto-secundario">
+            Publicado por <strong th:text="${edital.publicadoPor.nome}">Professor</strong>
+            (<span th:text="${edital.publicadoPor.perfil.descricao}">Professor</span>)
+        </p>
+
+        <dl class="edital-meta edital-meta-detalhe">
+            <div>
+                <dt>Campus principal</dt>
+                <dd th:text="${edital.campus.descricao}">Campina Grande</dd>
+            </div>
+            <div>
+                <dt>Valor da bolsa</dt>
+                <dd th:text="${edital.voluntario} ? 'Voluntário (sem bolsa)' : ('R$ ' + ${#numbers.formatDecimal(edital.valorBolsa, 1, 'POINT', 2, 'COMMA')})">
+                    R$ 700,00
+                </dd>
+            </div>
+            <div>
+                <dt>Quantidade de vagas</dt>
+                <dd th:text="${edital.quantidadeVagas}">10</dd>
+            </div>
+            <div>
+                <dt>Período de inscrições</dt>
+                <dd>
+                    <span th:text="${#temporals.format(edital.dataAbertura, 'dd/MM/yyyy')}">01/11/2026</span>
+                    até
+                    <span th:text="${#temporals.format(edital.dataEncerramento, 'dd/MM/yyyy')}">20/12/2026</span>
+                </dd>
+            </div>
+        </dl>
+
+        <h2>Descrição e orientações</h2>
+        <div class="conteudo" th:text="${edital.descricao}">Descrição completa do edital.</div>
+
+        <div class="acoes">
+            <a th:href="${edital.linkOficial}" target="_blank" rel="noopener noreferrer" class="btn">
+                Abrir página oficial do edital
+                <span class="sr-only"> (abre em nova aba)</span>
+            </a>
+
+            <form sec:authorize="isAuthenticated()"
+                  th:action="@{/editais/{id}/favoritar(id=${edital.id})}" method="post" class="inline">
+                <button type="submit"
+                        class="btn btn-secundario"
+                        th:attr="aria-pressed=${ehFavorito}, data-loading=${ehFavorito} ? 'Removendo...' : 'Salvando...'"
+                        th:text="${ehFavorito} ? '★ Salvo nos favoritos' : '☆ Salvar nos favoritos'">
+                    ☆ Salvar nos favoritos
+                </button>
+            </form>
+
+            <a sec:authorize="isAuthenticated()"
+               th:href="@{/forum/nova(categoria='DUVIDA', titulo=${'Dúvida sobre o Edital ' + edital.numeroEdital})}"
+               class="btn btn-secundario">
+                Tirar dúvida no fórum
+            </a>
+
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-secundario">
+                Entre para salvar ou tirar dúvidas
+            </a>
+        </div>
+
+        <div class="acoes acoes-gestao" th:if="${podeAlterar}">
+            <a th:href="@{/editais/{id}/editar(id=${edital.id})}" class="btn btn-small btn-secundario">Editar edital</a>
+            <form th:action="@{/editais/{id}/excluir(id=${edital.id})}" method="post" class="inline"
+                  onsubmit="return confirm('Tem certeza que deseja excluir este edital? Esta ação não pode ser desfeita.');">
+                <button type="submit" class="btn btn-small btn-perigo" data-loading="Excluindo...">Excluir edital</button>
+            </form>
+        </div>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

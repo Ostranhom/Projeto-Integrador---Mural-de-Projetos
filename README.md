@@ -3,6 +3,14 @@
 Plataforma acadêmica da UEPB que reúne todos os editais (iniciação científica, extensão, monitoria, etc.)
 e oferece um fórum integrado para alunos e professores interagirem e divulgarem vagas de estágio e bolsas de pesquisa.
 
+## Equipe
+
+- Eugênio Genuíno Mota — @ostranhom-github
+
+- Davi Marinho Donato — @Kenichi01x
+
+- Nome Completo — @usuario-github
+
 ## Stack
 
 - **Java 21+** e **Spring Boot 4** (Spring MVC, Spring Security, Spring Data JPA, Bean Validation)
@@ -59,10 +67,11 @@ src/main/java/br/edu/uepb/editais/
 ├── usuario/      entidade Usuario, Perfil, UsuarioService, regras de domínio de e-mail
 ├── web/          HomeController (página inicial e painel)
 ├── forum/        fórum: Postagem, Comentario, Categoria, PostagemService, PostagemController
-└── edital/       (próximo) editais
+└── edital/       editais: Edital, ModalidadeEdital, StatusEdital, CampusUepb, favoritos, EditalService, EditalController
 src/main/resources/
-├── templates/    páginas Thymeleaf (fragments/layout.html tem navbar e rodapé; forum/ tem as páginas do fórum)
-├── static/css/   estilos
+├── templates/    páginas Thymeleaf (fragments/layout.html, auth/, editais/, forum/, index, painel, error)
+├── static/css/   estilos responsivos e acessíveis (style.css)
+├── static/js/    menu mobile, estados de carregamento e contadores (app.js)
 └── application*.properties
 ```
 
@@ -100,8 +109,9 @@ Acesse em <http://localhost:8080/forum> (precisa estar logado).
 - [ ] **Confirmação de e-mail** (link enviado por e-mail antes de ativar a conta) — sem isso, qualquer
       pessoa pode se cadastrar com um e-mail institucional que não é dela e ganhar o perfil de professor.
 - [ ] Recuperação de senha ("esqueci minha senha")
-- [x] Módulo de postagens/fórum (`forum/`)
-- [ ] Paginação e busca no fórum
-- [ ] Módulo de editais (`edital/`)
+- [x] Módulo de postagens/fórum (`forum/`) com busca
+- [x] Módulo de editais (`edital/`) com filtros, busca e favoritos no painel
+- [x] Responsividade mobile, navegação completa por teclado, contraste/rótulos e estados de carregamento
+- [ ] Paginação no fórum e nos editais
 - [ ] Migrações de banco com Flyway (substituir `ddl-auto=update`)
 - [ ] Limitar tentativas de login (proteção contra força bruta)

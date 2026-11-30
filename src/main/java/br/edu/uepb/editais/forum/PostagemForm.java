@@ -10,15 +10,15 @@ import jakarta.validation.constraints.Size;
  */
 public class PostagemForm {
 
-    @NotBlank(message = "Informe um título.")
-    @Size(max = 150, message = "O título deve ter no máximo 150 caracteres.")
+    @NotBlank(message = "Informe um título claro para resumir sua postagem.")
+    @Size(max = 150, message = "O título pode ter no máximo 150 caracteres.")
     private String titulo;
 
-    @NotBlank(message = "Escreva o conteúdo da postagem.")
-    @Size(max = 5000, message = "O conteúdo deve ter no máximo 5000 caracteres.")
+    @NotBlank(message = "Escreva o conteúdo da postagem com os detalhes principais.")
+    @Size(max = 5000, message = "O conteúdo pode ter no máximo 5000 caracteres.")
     private String conteudo;
 
-    @NotNull(message = "Escolha uma categoria.")
+    @NotNull(message = "Escolha uma categoria para classificar sua postagem.")
     private Categoria categoria;
 
     public String getTitulo() {

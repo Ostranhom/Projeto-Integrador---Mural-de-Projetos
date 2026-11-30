@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Editais')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="conteudo-principal" tabindex="-1" class="container">
+    <div class="topo-pagina">
+        <div>
+            <h1>Editais da UEPB</h1>
+            <p class="texto-secundario">Consulte oportunidades de iniciação científica, extensão, monitoria, estágio e pós-graduação.</p>
+        </div>
+        <a th:if="${podePublicar}" th:href="@{/editais/novo}" class="btn">+ Novo edital</a>
+    </div>
+
+    <div th:if="${param.excluido}" class="alerta alerta-info" role="status">
+        Edital excluído com sucesso.
+    </div>
+
+    <!-- Busca e filtros acessíveis -->
+    <form th:action="@{/editais}" method="get" class="card barra-busca" role="search" aria-label="Filtrar editais">
+        <div class="busca-grid">
+            <div class="campo-grupo">
+                <label for="busca-editais">Buscar por palavra-chave</label>
+                <input type="search" id="busca-editais" name="busca" th:value="${busca}"
+                       placeholder="Ex.: PIBIC, monitoria, 001/2026 ou campus">
+            </div>
+
+            <div class="campo-grupo">
+                <label for="filtro-modalidade">Modalidade</label>
+                <select id="filtro-modalidade" name="modalidade">
+                    <option value="">Todas as modalidades</option>
+                    <option th:each="m : ${modalidades}" th:value="${m}" th:text="${m.descricao}"
+                            th:selected="${m == modalidadeSelecionada}">PIBIC</option>
+                </select>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="filtro-status">Situação</label>
+                <select id="filtro-status" name="status">
+                    <option value="">Todas as situações</option>
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.descricao}"
+                            th:selected="${s == statusSelecionado}">Aberto</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="busca-acoes">
+            <button type="submit" class="btn btn-small" data-loading="Filtrando...">Filtrar editais</button>
+            <a th:if="${modalidadeSelecionada != null or statusSelecionado != null or !busca.isEmpty()}"
+               th:href="@{/editais}" class="btn btn-small btn-secundario">Limpar filtros</a>
+        </div>
+    </form>
+
+    <p class="texto-secundario resumo-lista" aria-live="polite">
+        Exibindo <strong th:text="${editais.size()}">0</strong>
+        <span th:text="${editais.size() == 1} ? 'edital' : 'editais'">editais</span>.
+    </p>
+
+    <div th:if="${editais.isEmpty()}" class="card vazio">
+        <p>Nenhum edital encontrado com os filtros informados.</p>
+        <a th:if="${modalidadeSelecionada != null or statusSelecionado != null or !busca.isEmpty()}"
+           th:href="@{/editais}" class="btn btn-small btn-secundario">Ver todos os editais</a>
+    </div>
+
+    <div class="lista-editais" th:unless="${editais.isEmpty()}">
+        <article th:each="e : ${editais}" class="card edital-card">
+            <div class="edital-badges">
+                <span class="badge badge-modalidade" th:text="${e.modalidade.descricao}">PIBIC</span>
+                <span class="badge" th:classappend="${'badge-status-' + e.status}"
+                      th:text="${e.status.descricao}">Aberto</span>
+                <span class="numero-edital" th:text="'Edital ' + ${e.numeroEdital}">Edital 001/2026</span>
+            </div>
+
+            <h2>
+                <a th:href="@{/editais/{id}(id=${e.id})}" class="card-titulo-link" th:text="${e.titulo}">
+                    Título do edital
+                </a>
+            </h2>
+
+            <dl class="edital-meta">
+                <div>
+                    <dt>Campus</dt>
+                    <dd th:text="${e.campus.descricao}">Campina Grande</dd>
+                </div>
+                <div>
+                    <dt>Bolsa</dt>
+                    <dd th:text="${e.voluntario} ? 'Voluntário (sem bolsa)' : ('R$ ' + ${#numbers.formatDecimal(e.valorBolsa, 1, 'POINT', 2, 'COMMA')})">
+                        R$ 700,00
+                    </dd>
+                </div>
+                <div>
+                    <dt>Vagas</dt>
+                    <dd th:text="${e.quantidadeVagas}">10</dd>
+                </div>
+                <div>
+                    <dt>Prazo</dt>
+                    <dd>
+                        <span th:text="${#temporals.format(e.dataAbertura, 'dd/MM/yyyy')}">01/11/2026</span>
+                        a
+                        <span th:text="${#temporals.format(e.dataEncerramento, 'dd/MM/yyyy')}">20/12/2026</span>
+                    </dd>
+                </div>
+            </dl>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

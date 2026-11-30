@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editalId == null} ? 'Novo edital' : 'Editar edital')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main id="conteudo-principal" tabindex="-1" class="container container-medio">
+    <p>
+        <a th:if="${editalId == null}" th:href="@{/editais}" class="link-voltar">&larr; Voltar para editais</a>
+        <a th:unless="${editalId == null}" th:href="@{/editais/{id}(id=${editalId})}" class="link-voltar">&larr; Voltar ao edital</a>
+    </p>
+
+    <div class="card">
+        <h1 th:text="${editalId == null} ? 'Cadastrar novo edital' : 'Editar edital'">Cadastrar novo edital</h1>
+        <p class="texto-secundario">Campos marcados com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.</p>
+
+        <form th:action="${editalId == null} ? @{/editais/novo} : @{/editais/{id}/editar(id=${editalId})}"
+              th:object="${form}" method="post" class="form" novalidate>
+
+            <div th:if="${#fields.hasAnyErrors()}" class="alerta alerta-erro" role="alert" tabindex="-1">
+                Não foi possível salvar o edital. Revise os campos destacados abaixo e tente novamente.
+            </div>
+
+            <div class="form-linha">
+                <div class="campo-grupo">
+                    <label for="numeroEdital">Número do edital <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <input type="text" id="numeroEdital" th:field="*{numeroEdital}" th:errorclass="invalido"
+                           maxlength="20" required aria-required="true"
+                           placeholder="Ex.: 015/2026"
+                           th:attr="aria-invalid=${#fields.hasErrors('numeroEdital')} ? 'true' : null,
+                                    aria-describedby=${#fields.hasErrors('numeroEdital')} ? 'numeroEdital-erro numeroEdital-ajuda' : 'numeroEdital-ajuda'">
+                    <p id="numeroEdital-ajuda" class="ajuda-campo">Código oficial no formato número/ano (ex.: 015/2026).</p>
+                    <p id="numeroEdital-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('numeroEdital')}" th:errors="*{numeroEdital}"></p>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="status">Situação <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <select id="status" th:field="*{status}" th:errorclass="invalido" required aria-required="true"
+                            th:attr="aria-invalid=${#fields.hasErrors('status')} ? 'true' : null,
+                                     aria-describedby=${#fields.hasErrors('status')} ? 'status-erro' : null">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.descricao}">Aberto</option>
+                    </select>
+                    <p id="status-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></p>
+                </div>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="titulo">Título do edital <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="text" id="titulo" th:field="*{titulo}" th:errorclass="invalido"
+                       maxlength="180" required aria-required="true"
+                       placeholder="Ex.: PIBIC/CNPq/UEPB — Cota 2026/2027"
+                       th:attr="aria-invalid=${#fields.hasErrors('titulo')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('titulo')} ? 'titulo-erro' : null">
+                <p id="titulo-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            </div>
+
+            <div class="form-linha">
+                <div class="campo-grupo">
+                    <label for="modalidade">Modalidade <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <select id="modalidade" th:field="*{modalidade}" th:errorclass="invalido" required aria-required="true"
+                            th:attr="aria-invalid=${#fields.hasErrors('modalidade')} ? 'true' : null,
+                                     aria-describedby=${#fields.hasErrors('modalidade')} ? 'modalidade-erro' : null">
+                        <option value="">Selecione uma modalidade...</option>
+                        <option th:each="m : ${modalidades}" th:value="${m}" th:text="${m.descricao}">PIBIC</option>
+                    </select>
+                    <p id="modalidade-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('modalidade')}" th:errors="*{modalidade}"></p>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="campus">Campus principal <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <select id="campus" th:field="*{campus}" th:errorclass="invalido" required aria-required="true"
+                            th:attr="aria-invalid=${#fields.hasErrors('campus')} ? 'true' : null,
+                                     aria-describedby=${#fields.hasErrors('campus')} ? 'campus-erro' : null">
+                        <option th:each="c : ${campi}" th:value="${c}" th:text="${c.descricao}">Campina Grande</option>
+                    </select>
+                    <p id="campus-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('campus')}" th:errors="*{campus}"></p>
+                </div>
+            </div>
+
+            <div class="form-linha">
+                <div class="campo-grupo">
+                    <label for="valorBolsa">Valor da bolsa (R$) <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <input type="number" id="valorBolsa" th:field="*{valorBolsa}" th:errorclass="invalido"
+                           min="0" step="0.01" required aria-required="true"
+                           th:attr="aria-invalid=${#fields.hasErrors('valorBolsa')} ? 'true' : null,
+                                    aria-describedby=${#fields.hasErrors('valorBolsa')} ? 'valorBolsa-erro valorBolsa-ajuda' : 'valorBolsa-ajuda'">
+                    <p id="valorBolsa-ajuda" class="ajuda-campo">Informe 0 para editais voluntários (sem remuneração).</p>
+                    <p id="valorBolsa-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('valorBolsa')}" th:errors="*{valorBolsa}"></p>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="quantidadeVagas">Quantidade de vagas <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <input type="number" id="quantidadeVagas" th:field="*{quantidadeVagas}" th:errorclass="invalido"
+                           min="0" step="1" required aria-required="true"
+                           th:attr="aria-invalid=${#fields.hasErrors('quantidadeVagas')} ? 'true' : null,
+                                    aria-describedby=${#fields.hasErrors('quantidadeVagas')} ? 'quantidadeVagas-erro' : null">
+                    <p id="quantidadeVagas-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('quantidadeVagas')}" th:errors="*{quantidadeVagas}"></p>
+                </div>
+            </div>
+
+            <div class="form-linha">
+                <div class="campo-grupo">
+                    <label for="dataAbertura">Data de abertura <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <input type="date" id="dataAbertura" th:field="*{dataAbertura}" th:errorclass="invalido"
+                           required aria-required="true"
+                           th:attr="aria-invalid=${#fields.hasErrors('dataAbertura')} ? 'true' : null,
+                                    aria-describedby=${#fields.hasErrors('dataAbertura')} ? 'dataAbertura-erro' : null">
+                    <p id="dataAbertura-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('dataAbertura')}" th:errors="*{dataAbertura}"></p>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="dataEncerramento">Data de encerramento <span class="obrigatorio" aria-hidden="true">*</span></label>
+                    <input type="date" id="dataEncerramento" th:field="*{dataEncerramento}" th:errorclass="invalido"
+                           required aria-required="true"
+                           th:attr="aria-invalid=${#fields.hasErrors('dataEncerramento')} ? 'true' : null,
+                                    aria-describedby=${#fields.hasErrors('dataEncerramento')} ? 'dataEncerramento-erro' : null">
+                    <p id="dataEncerramento-erro" class="erro-campo" role="alert"
+                       th:if="${#fields.hasErrors('dataEncerramento')}" th:errors="*{dataEncerramento}"></p>
+                </div>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="linkOficial">Link oficial do edital <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="url" id="linkOficial" th:field="*{linkOficial}" th:errorclass="invalido"
+                       maxlength="300" required aria-required="true"
+                       placeholder="https://uepb.edu.br/..."
+                       th:attr="aria-invalid=${#fields.hasErrors('linkOficial')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('linkOficial')} ? 'linkOficial-erro linkOficial-ajuda' : 'linkOficial-ajuda'">
+                <p id="linkOficial-ajuda" class="ajuda-campo">Endereço completo começando com https:// ou http://.</p>
+                <p id="linkOficial-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('linkOficial')}" th:errors="*{linkOficial}"></p>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="descricao">Descrição e requisitos <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <textarea id="descricao" th:field="*{descricao}" th:errorclass="invalido" rows="8"
+                          maxlength="4000" required aria-required="true" data-contador="4000"
+                          th:attr="aria-invalid=${#fields.hasErrors('descricao')} ? 'true' : null,
+                                   aria-describedby=${#fields.hasErrors('descricao')} ? 'descricao-erro descricao-ajuda' : 'descricao-ajuda'"></textarea>
+                <p id="descricao-ajuda" class="ajuda-campo">Resuma os requisitos, documentos exigidos e etapas da seleção (até 4000 caracteres).</p>
+                <p id="descricao-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></p>
+            </div>
+
+            <button type="submit" class="btn"
+                    th:attr="data-loading=${editalId == null} ? 'Publicando edital...' : 'Salvando alterações...'"
+                    th:text="${editalId == null} ? 'Publicar edital' : 'Salvar alterações'">
+                Publicar edital
+            </button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

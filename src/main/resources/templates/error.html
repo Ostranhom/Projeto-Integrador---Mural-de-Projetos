@@ -1,17 +1,36 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<!-- Página mostrada pelo Spring Boot quando acontece um erro (404, 403, 500...) -->
-<head th:replace="~{fragments/layout :: head('Erro')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- Página mostrada pelo Spring Boot quando acontece um erro (400, 403, 404, 500...) -->
+<head th:replace="~{fragments/layout :: head('Erro ' + ${status})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container container-estreito">
-    <div class="card" th:switch="${status}">
-        <h1 th:text="${status}">Erro</h1>
-        <p th:case="403">Você não tem permissão para fazer isso.</p>
-        <p th:case="404">Página não encontrada.</p>
-        <p th:case="*">Algo deu errado. Tente novamente em instantes.</p>
-        <a th:href="@{/}" class="btn">Ir para o início</a>
+<main id="conteudo-principal" tabindex="-1" class="container container-estreito">
+    <div class="card" role="alert" th:switch="${status}">
+        <h1 th:text="${status != null ? 'Erro ' + status : 'Algo deu errado'}">Erro</h1>
+
+        <p th:case="400">
+            Os dados enviados não são válidos. Volte para a página anterior e confira os campos preenchidos.
+        </p>
+        <p th:case="403">
+            Você não tem permissão para acessar ou alterar este recurso. Esta ação é restrita a determinados perfis (como professores ou administradores).
+        </p>
+        <p th:case="404">
+            A página, o edital ou a postagem que você procurou não foi encontrado ou foi removido.
+        </p>
+        <p th:case="405">
+            Esta operação não pode ser aberta diretamente pela barra de endereço. Use os botões da página para continuar.
+        </p>
+        <p th:case="*">
+            Ocorreu um erro inesperado ao processar sua solicitação. Aguarde alguns instantes e tente novamente.
+        </p>
+
+        <div class="acoes">
+            <a th:href="@{/}" class="btn">Voltar ao início</a>
+            <a th:href="@{/editais}" class="btn btn-secundario">Ver editais</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/forum}" class="btn btn-secundario">Ir ao fórum</a>
+        </div>
     </div>
 </main>
 

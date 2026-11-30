@@ -79,6 +79,14 @@ class PostagemFluxoTest {
     }
 
     @Test
+    void buscaNoForumPorPalavraChave() throws Exception {
+        mvc.perform(get("/forum").param("busca", "PIBIC").with(user(aluno())))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bolsa PIBIC")))
+                .andExpect(content().string(not(containsString("edital de monitoria"))));
+    }
+
+    @Test
     void alunoCriaDuvidaEComenta() throws Exception {
         mvc.perform(post("/forum/nova").with(csrf()).with(user(aluno()))
                         .param("titulo", "Como funciona o TCC?")

@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -22,13 +23,15 @@ public class SecurityConfig {
     SecurityFilterChain appSecurity(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                // páginas públicas
-                .requestMatchers("/", "/login", "/cadastro", "/error").permitAll()
-                .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
-                // áreas restritas por perfil
+                // áreas restritas por perfil (declaradas antes das regras públicas genéricas)
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                // todo o resto (inclusive o fórum /forum/**) exige login.
-                // Quem pode publicar vagas é decidido no PostagemService, pela categoria.
+                .requestMatchers("/editais/novo", "/editais/*/editar", "/editais/*/excluir")
+                    .hasAnyRole("PROFESSOR", "ADMIN")
+                // páginas públicas (início, login, cadastro e visualização de editais)
+                .requestMatchers("/", "/login", "/cadastro", "/error").permitAll()
+                .requestMatchers(HttpMethod.GET, "/editais", "/editais/*").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
+                // todo o resto (fórum, painel e favoritar editais) exige login.
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")

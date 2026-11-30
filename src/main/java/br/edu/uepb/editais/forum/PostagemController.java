@@ -43,10 +43,13 @@ public class PostagemController {
     }
 
     @GetMapping
-    public String listar(@RequestParam(required = false) Categoria categoria, Model model) {
-        model.addAttribute("postagens", postagemService.listar(categoria));
+    public String listar(@RequestParam(required = false) Categoria categoria,
+                         @RequestParam(required = false) String busca,
+                         Model model) {
+        model.addAttribute("postagens", postagemService.listar(categoria, busca));
         model.addAttribute("categorias", Categoria.values());
         model.addAttribute("categoriaSelecionada", categoria);
+        model.addAttribute("busca", busca == null ? "" : busca.trim());
         return "forum/lista";
     }
 
@@ -70,10 +73,17 @@ public class PostagemController {
 
     @GetMapping("/nova")
     public String formularioNova(@RequestParam(required = false) Categoria categoria,
+                                 @RequestParam(required = false) String titulo,
                                  @AuthenticationPrincipal UsuarioLogado usuario,
                                  Model model) {
         PostagemForm form = new PostagemForm();
-        form.setCategoria(categoria); // permite abrir já com a categoria escolhida
+        if (categoria != null && postagemService.podeUsarCategoria(usuario, categoria)) {
+            form.setCategoria(categoria);
+        }
+        if (titulo != null && !titulo.isBlank()) {
+            String limpo = titulo.trim();
+            form.setTitulo(limpo.length() > 150 ? limpo.substring(0, 150) : limpo);
+        }
         model.addAttribute("form", form);
         prepararFormulario(model, usuario, null);
         return "forum/form";

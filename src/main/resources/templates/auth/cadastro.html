@@ -4,33 +4,63 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="container container-estreito">
+<main id="conteudo-principal" tabindex="-1" class="container container-estreito">
     <div class="card">
         <h1>Criar conta</h1>
         <p class="texto-secundario">
-            Use seu e-mail institucional. Alunos: <strong>@aluno.uepb.edu.br</strong> —
-            Professores: <strong>@servidor.uepb.edu.br</strong>.
+            Seu perfil é identificado automaticamente pelo e-mail institucional da UEPB.
+            Campos marcados com <span class="obrigatorio" aria-hidden="true">*</span> são obrigatórios.
         </p>
 
         <form th:action="@{/cadastro}" th:object="${form}" method="post" class="form" novalidate>
-            <label for="nome">Nome completo</label>
-            <input type="text" id="nome" th:field="*{nome}" th:errorclass="invalido" autocomplete="name">
-            <p class="erro-campo" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            <div th:if="${#fields.hasAnyErrors()}" class="alerta alerta-erro" role="alert" tabindex="-1">
+                Não foi possível concluir o cadastro. Revise os campos destacados abaixo.
+            </div>
 
-            <label for="email">E-mail institucional</label>
-            <input type="email" id="email" th:field="*{email}" th:errorclass="invalido" autocomplete="email">
-            <p class="erro-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            <div class="campo-grupo">
+                <label for="nome">Nome completo <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="text" id="nome" th:field="*{nome}" th:errorclass="invalido"
+                       required aria-required="true" maxlength="120" autocomplete="name"
+                       th:attr="aria-invalid=${#fields.hasErrors('nome')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('nome')} ? 'nome-erro' : null">
+                <p id="nome-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></p>
+            </div>
 
-            <label for="senha">Senha</label>
-            <input type="password" id="senha" th:field="*{senha}" th:errorclass="invalido" autocomplete="new-password">
-            <p class="erro-campo" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></p>
+            <div class="campo-grupo">
+                <label for="email">E-mail institucional <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="email" id="email" th:field="*{email}" th:errorclass="invalido"
+                       required aria-required="true" maxlength="160" autocomplete="email"
+                       placeholder="seu.nome@aluno.uepb.edu.br"
+                       th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('email')} ? 'email-erro email-ajuda' : 'email-ajuda'">
+                <p id="email-ajuda" class="ajuda-campo">Alunos: @aluno.uepb.edu.br · Professores: @servidor.uepb.edu.br.</p>
+                <p id="email-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
 
-            <label for="confirmacaoSenha">Confirme a senha</label>
-            <input type="password" id="confirmacaoSenha" th:field="*{confirmacaoSenha}" th:errorclass="invalido"
-                   autocomplete="new-password">
-            <p class="erro-campo" th:if="${#fields.hasErrors('confirmacaoSenha')}" th:errors="*{confirmacaoSenha}"></p>
+            <div class="campo-grupo">
+                <label for="senha">Senha <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="password" id="senha" th:field="*{senha}" th:errorclass="invalido"
+                       required aria-required="true" minlength="8" maxlength="72" autocomplete="new-password"
+                       th:attr="aria-invalid=${#fields.hasErrors('senha')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('senha')} ? 'senha-erro senha-ajuda' : 'senha-ajuda'">
+                <p id="senha-ajuda" class="ajuda-campo">Escolha uma senha entre 8 e 72 caracteres.</p>
+                <p id="senha-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></p>
+            </div>
 
-            <button type="submit" class="btn">Criar conta</button>
+            <div class="campo-grupo">
+                <label for="confirmacaoSenha">Confirme a senha <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="password" id="confirmacaoSenha" th:field="*{confirmacaoSenha}" th:errorclass="invalido"
+                       required aria-required="true" autocomplete="new-password"
+                       th:attr="aria-invalid=${#fields.hasErrors('confirmacaoSenha')} ? 'true' : null,
+                                aria-describedby=${#fields.hasErrors('confirmacaoSenha')} ? 'confirmacaoSenha-erro' : null">
+                <p id="confirmacaoSenha-erro" class="erro-campo" role="alert"
+                   th:if="${#fields.hasErrors('confirmacaoSenha')}" th:errors="*{confirmacaoSenha}"></p>
+            </div>
+
+            <button type="submit" class="btn" data-loading="Criando conta...">Criar conta</button>
         </form>
 
         <p class="texto-secundario">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
